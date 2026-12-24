@@ -534,9 +534,9 @@ def build_pdf(model):
     def para(text, style):
         return Paragraph(escape(text).replace("\n", "<br/>"), style)
 
-      def group_table(year):
+    def group_table(year):
         data = [
-            [para(year["title"], group)] + [""] * 4,
+            [para(year["title"], group)] + [""] * 6,
             [para(h, head) for h in HEADERS]
         ]
 
