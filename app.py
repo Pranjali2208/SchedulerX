@@ -226,12 +226,8 @@ def generate():
             }), 500
 
     academic_year = (form.get("academic_year") or "").strip()
-    semester = (form.get("semester") or "").strip()
-    exam_type = (form.get("exam_type") or "").strip()
-
-    academic_year = (form.get("academic_year") or "").strip()
-    semester = (form.get("semester") or "").strip()
-    exam_type = (form.get("exam_type") or "").strip()
+semester = (form.get("semester") or "").strip()
+exam_type = (form.get("exam_type") or "").strip()
     _save_timetable_meta({"academic_year": academic_year, "semester": semester,
                           "exam_type": exam_type, "timetable_status": status, "slot_times": slot_times,
                           "generated_at": datetime.now().isoformat(timespec="seconds")})
