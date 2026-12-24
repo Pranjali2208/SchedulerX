@@ -536,7 +536,7 @@ def build_pdf(model):
 
       def group_table(year):
         data = [
-            [para(year["title"], group)] + [""] * 6,
+            [para(year["title"], group)] + [""] * 4,
             [para(h, head) for h in HEADERS]
         ]
 
