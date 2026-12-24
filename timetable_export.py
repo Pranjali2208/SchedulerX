@@ -561,7 +561,7 @@ def build_pdf(model):
             end = len(data) - 1
             if end > start:
                 styles += [("SPAN", (0, start), (0, end)), ("SPAN", (1, start), (1, end))]
-            data.append([""] * 6)  # thin separator row between sessions, as in the reference
+            data.append([""] * 7)  # thin separator row between sessions, as in the reference
             heights.append(7)
         table = Table(data, colWidths=COL_WIDTHS, rowHeights=heights, repeatRows=2, hAlign="LEFT")
         table.setStyle(TableStyle(styles))
