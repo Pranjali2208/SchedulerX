@@ -226,11 +226,38 @@ def generate():
             }), 500
 
     academic_year = (form.get("academic_year") or "").strip()
-semester = (form.get("semester") or "").strip()
-exam_type = (form.get("exam_type") or "").strip()
-    _save_timetable_meta({"academic_year": academic_year, "semester": semester,
-                          "exam_type": exam_type, "timetable_status": status, "slot_times": slot_times,
-                          "generated_at": datetime.now().isoformat(timespec="seconds")})
+    semester = (form.get("semester") or "").strip()
+    exam_type = (form.get("exam_type") or "").strip()
+
+    _save_timetable_meta({
+        "academic_year": academic_year,
+        "semester": semester,
+        "exam_type": exam_type,
+        "timetable_status": status,
+        "slot_times": slot_times,
+        "generated_at": datetime.now().isoformat(timespec="seconds")
+    })
+
+    return jsonify({
+        "success": True,
+        "students": result["students"],
+        "subjects": result["subjects"],
+        "exam_days": result["exam_days"],
+        "schedule": result["schedule"],
+        "unscheduled": result.get("unscheduled", []),
+        "morning_capacity": morning,
+        "afternoon_capacity": afternoon,
+        "morning_student_capacity": morning_students,
+        "afternoon_student_capacity": afternoon_students,
+        "course": form.get("course", ""),
+        "year": form.get("year", ""),
+        "academic_session": academic_year,
+        "semester": semester,
+        "start_date": str(start_date),
+        "holidays": holidays,
+        "remove_labs": remove_labs,
+        "timetable_status": status
+    })
 
     return jsonify({
         "success": True,
