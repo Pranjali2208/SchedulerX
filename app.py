@@ -178,13 +178,8 @@ def generate():
             return jsonify({"success": False, "error": "%s examination end time must be later than the start time." % slot.capitalize()}), 400
         slot_times[slot] = [start, end]
 
-    remove_labs = (form.get("remove_labs", "").lower() in ("1", "true", "yes", "on"))
-    status = (form.get("timetable_status") or "draft").lower()
-    sess = current_session() or {}
-    if status != "final" or sess.get("role") != "administrator":
-        status = "draft"
-
-            with _generate_lock, tempfile.TemporaryDirectory() as tmp:
+    
+    with _generate_lock, tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(
             tmp,
             secure_filename(upload.filename) or ("upload" + ext)
@@ -204,32 +199,6 @@ def generate():
                 morning_student_capacity=morning_students,
                 afternoon_student_capacity=afternoon_students
             )
-
-        except ValueError as exc:
-            return jsonify({
-                "success": False,
-                "error": str(exc)
-            }), 400
-
-        except Exception as exc:
-            app.logger.exception("Timetable generation failed")
-            return jsonify({
-                "success": False,
-                "error": "Could not generate timetable: " + str(exc)
-            }), 500
-
-    except ValueError as exc:
-        return jsonify({
-            "success": False,
-            "error": str(exc)
-        }), 400
-
-    except Exception as exc:
-        app.logger.exception("Timetable generation failed")
-        return jsonify({
-            "success": False,
-            "error": "Could not generate timetable: " + str(exc)
-        }), 500
 
     academic_year = (form.get("academic_year") or "").strip()
     semester = (form.get("semester") or "").strip()
