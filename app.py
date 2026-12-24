@@ -184,6 +184,11 @@ def generate():
         form.get("remove_labs", "").lower() in ("1", "true", "yes", "on")
     )
 
+        end_subject_codes = [
+        code.strip().upper()
+        for code in (form.get("end_subject_codes") or "").replace("\n", ",").split(",")
+        if code.strip()
+    ]
     status = (form.get("timetable_status") or "draft").lower()
 
     sess = current_session() or {}
@@ -209,13 +214,15 @@ def generate():
                 holidays=holidays,
                 remove_labs=remove_labs,
                 morning_student_capacity=morning_students,
-                afternoon_student_capacity=afternoon_students
+                afternoon_student_capacity=afternoon_students,
+                end_subject_codes=end_subject_codes
             )
 
         except ValueError as exc:
             return jsonify({
                 "success": False,
-                "error": str(exc)
+                "error": str(exc),
+                "end_scheduled_codes": result.get("end_scheduled_codes", []),
             }), 400
 
         except Exception as exc:
