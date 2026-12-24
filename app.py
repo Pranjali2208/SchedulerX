@@ -184,11 +184,12 @@ def generate():
     if status != "final" or sess.get("role") != "administrator":
         status = "draft"
 
-        with _generate_lock, tempfile.TemporaryDirectory() as tmp:
+            with _generate_lock, tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(
             tmp,
             secure_filename(upload.filename) or ("upload" + ext)
         )
+
         upload.save(path)
 
         try:
@@ -216,19 +217,6 @@ def generate():
                 "success": False,
                 "error": "Could not generate timetable: " + str(exc)
             }), 500
-
-    try:
-        result = create_schedule(
-            excel_path=path,
-            start_date=start_date,
-            morning_capacity=morning,
-            afternoon_capacity=afternoon,
-            output_folder=_generated_dir(),
-            holidays=holidays,
-            remove_labs=remove_labs,
-            morning_student_capacity=morning_students,
-            afternoon_student_capacity=afternoon_students
-        )
 
     except ValueError as exc:
         return jsonify({
