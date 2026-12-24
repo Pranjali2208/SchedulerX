@@ -542,7 +542,7 @@ data = [[para(year["title"], group)] + [""] * 6, [para(h, head) for h in HEADERS
             ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
             ("TOPPADDING", (0, 0), (-1, -1), 3.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
             ("TOPPADDING", (0, 0), (-1, 1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, 1), 2.5),
-            ("LEFTPADDING", (3, 2), (3, -1), 2), ("RIGHTPADDING", (3, 2), (3, -1), 2),
+            ("LEFTPADDING", (4, 2), (4, -1), 2),("RIGHTPADDING", (4, 2), (4, -1), 2),
         ]
         for block in year["blocks"]:
             start = len(data)
