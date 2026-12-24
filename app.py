@@ -185,19 +185,37 @@ def generate():
         status = "draft"
 
     with _generate_lock, tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, secure_filename(upload.filename) or ("upload" + ext))
-        upload.save(path)
-        try:
-            morning_start = form.get("morning_start_time", "10:30")
-            morning_end = form.get("morning_end_time", "13:30")
+    path = os.path.join(
+        tmp,
+        secure_filename(upload.filename) or ("upload" + ext)
+    )
+    upload.save(path)
 
-            afternoon_start = form.get("afternoon_start_time", "14:30")
-            afternoon_end = form.get("afternoon_end_time", "17:30")
-        except ValueError as exc:
-            return jsonify({"success": False, "error": str(exc)}), 400
-        except Exception as exc:
-            app.logger.exception("Timetable generation failed")
-            return jsonify({"success": False, "error": "Could not generate timetable: " + str(exc)}), 500
+    try:
+        result = create_schedule(
+            excel_path=path,
+            start_date=start_date,
+            morning_capacity=morning,
+            afternoon_capacity=afternoon,
+            output_folder=_generated_dir(),
+            holidays=holidays,
+            remove_labs=remove_labs,
+            morning_student_capacity=morning_students,
+            afternoon_student_capacity=afternoon_students
+        )
+
+    except ValueError as exc:
+        return jsonify({
+            "success": False,
+            "error": str(exc)
+        }), 400
+
+    except Exception as exc:
+        app.logger.exception("Timetable generation failed")
+        return jsonify({
+            "success": False,
+            "error": "Could not generate timetable: " + str(exc)
+        }), 500
 
     academic_year = (form.get("academic_year") or "").strip()
     semester = (form.get("semester") or "").strip()
