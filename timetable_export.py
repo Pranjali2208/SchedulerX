@@ -791,7 +791,7 @@ def build_docx(model):
             cell_margins(table)
             # group heading row (merged, repeats on each page)
             hr = table.rows[0]
-            merged = hr.cells[0].merge(hr.cells[5])
+            merged = hr.cells[0].merge(hr.cells[6])
             write_cell(merged, year["title"], sum(COL_WIDTHS), L, True, "Times New Roman", 10, True)
             shade(merged, "E0E0E0")
             row_props(hr, header=True)
