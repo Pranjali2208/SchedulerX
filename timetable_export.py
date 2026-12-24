@@ -785,7 +785,7 @@ def build_docx(model):
                 gap.paragraph_format.page_break_before = True  # every programme / year section -> new page
                 style_run(gap.add_run(""), size=4)
             n_rows = 2 + sum(len(b["rows"]) + 1 for b in year["blocks"])
-            table = document.add_table(rows=n_rows, cols=6)
+            table = document.add_table(rows=n_rows, cols=7)
             fixed_layout(table, COL_WIDTHS)
             set_table_borders(table)
             cell_margins(table)
