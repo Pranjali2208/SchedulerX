@@ -188,12 +188,11 @@ def generate():
         path = os.path.join(tmp, secure_filename(upload.filename) or ("upload" + ext))
         upload.save(path)
         try:
-            result = create_schedule(
-                path, start_date, morning_capacity=morning, afternoon_capacity=afternoon,
-                output_folder=_generated_dir(), holidays=holidays, remove_labs=remove_labs,
-                morning_student_capacity=morning_students,
-                afternoon_student_capacity=afternoon_students,
-            )
+            morning_start = form.get("morning_start_time", "10:30")
+            morning_end = form.get("morning_end_time", "13:30")
+
+            afternoon_start = form.get("afternoon_start_time", "14:30")
+            afternoon_end = form.get("afternoon_end_time", "17:30")
         except ValueError as exc:
             return jsonify({"success": False, "error": str(exc)}), 400
         except Exception as exc:
