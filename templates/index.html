@@ -397,22 +397,44 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
         <table class="mini-table"><thead><tr><th>Course</th><th>Year</th><th>Starting Date</th><th>Action</th></tr></thead><tbody id="courseYearDateBody"></tbody></table>
       </div>
 
-      <div class="grid-2">
-        <div class="soft-box"><div class="check-row"><input type="checkbox" id="removeLabs" checked><div><strong>Remove Lab Courses Automatically</strong><p>Lab, practical, workshop and studio courses are removed before scheduling.</p></div></div></div>
-        <div class="soft-box"><strong style="font-size:13px">Exam slots</strong><p id="examSlotsSummary" style="font-size:12px;color:#64748b;margin-top:4px">Morning: 10:30 AM–1:30 PM • Afternoon: 2:30 PM–5:30 PM</p></div>
-      </div>
+      <!-- Examination Timings -->
+<div style="margin-top:20px">
 
-      <div style="margin-top:20px"><div class="panel-head" style="margin-bottom:12px"><div><h2 style="font-size:16px">Examination Timings</h2><p>Shown in the Time column of the PDF and Word timetable downloads.</p></div></div>
-        <div class="grid-2" style="margin-top:0">
-          <div class="field" style="margin:0"><label for="morningStartTime">Morning Examination Start Time</label><input class="input-control" type="time" id="morningStartTime" value="10:30"></div>
-          <div class="field" style="margin:0"><label for="morningEndTime">Morning Examination End Time</label><input class="input-control" type="time" id="morningEndTime" value="13:30"></div>
+    <div class="panel-head" style="margin-bottom:12px">
+        <div>
+            <h2 style="font-size:16px">Examination Timings</h2>
+            <p>Configure morning and afternoon examination timings.</p>
         </div>
-        <div class="grid-2" style="margin-top:12px">
-          <div class="field" style="margin:0"><label for="afternoonStartTime">Afternoon Examination Start Time</label><input class="input-control" type="time" id="afternoonStartTime" value="14:30"></div>
-          <div class="field" style="margin:0"><label for="afternoonEndTime">Afternoon Examination End Time</label><input class="input-control" type="time" id="afternoonEndTime" value="17:30"></div>
-        </div>
-      </div>
+    </div>
 
+    <div class="grid-2" style="margin-top:0">
+
+        <div class="field" style="margin:0">
+            <label for="morningStartTime">Morning Start Time</label>
+            <input class="input-control" type="time"
+                   id="morningStartTime" value="10:30">
+        </div>
+
+        <div class="field" style="margin:0">
+            <label for="morningEndTime">Morning End Time</label>
+            <input class="input-control" type="time"
+                   id="morningEndTime" value="13:30">
+        </div>
+
+        <div class="field" style="margin:0">
+            <label for="afternoonStartTime">Afternoon Start Time</label>
+            <input class="input-control" type="time"
+                   id="afternoonStartTime" value="14:30">
+        </div>
+
+        <div class="field" style="margin:0">
+            <label for="afternoonEndTime">Afternoon End Time</label>
+            <input class="input-control" type="time"
+                   id="afternoonEndTime" value="17:30">
+        </div>
+
+    </div>
+</div>
       <div style="margin-top:20px"><div class="panel-head" style="margin-bottom:12px"><div><h2 style="font-size:16px">Holiday Dates</h2><p>Sundays are automatically excluded by the scheduler.</p></div><span class="step-badge">Optional</span></div><div class="holiday-picker"><div class="field" style="margin:0;width:285px"><label>Holiday Date</label><input class="input-control" type="date" id="holidayDate"></div><button type="button" class="secondary-btn" onclick="addHoliday()">＋ Add Holiday</button></div><div id="holidayList"></div></div>
 
       <div class="grid-2">
