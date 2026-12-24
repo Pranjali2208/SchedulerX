@@ -803,7 +803,7 @@ def build_docx(model):
             for block in year["blocks"]:
                 start = r
                 count = len(block["rows"])
-                for i, (branch, sem, course, code) in enumerate(block["rows"]):
+               for i, (class_name, branch, sem, course, code) in enumerate(block["rows"]):
                     row = table.rows[r]
                     keep = i < count  # keep the block together with its separator row
                     if i == 0:
