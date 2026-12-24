@@ -547,7 +547,7 @@ def build_pdf(model):
         ]
         for block in year["blocks"]:
             start = len(data)
-            for i, (branch, sem, course, code) in enumerate(block["rows"]):
+            for i, (class_name, branch, sem, course, code) in enumerate(block["rows"]):
                 data.append([para(block["day_date"], cell_c) if i == 0 else "",
                              para(block["time"], cell_c) if i == 0 else "",
                              para(branch, cell), para(sem, cell_c), para(course, cell), para(code, cell_c)])
