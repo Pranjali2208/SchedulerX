@@ -533,8 +533,7 @@ def build_pdf(model):
         return Paragraph(escape(text).replace("\n", "<br/>"), style)
 
     def group_table(year):
-        data = [[para(year["title"], group)] + [""] * 5, [para(h, head) for h in HEADERS]]
-        heights = [18, 15]
+data = [[para(year["title"], group)] + [""] * 6, [para(h, head) for h in HEADERS]]        heights = [18, 15]
         styles = [
             ("GRID", (0, 0), (-1, -1), 0.7, colors.black),
             ("SPAN", (0, 0), (-1, 0)),
