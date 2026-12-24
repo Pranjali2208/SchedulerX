@@ -23,8 +23,8 @@ PREPARED_BY = "M.M.Dige"
 CHECKED_BY = "Mrs. M.M.Patil"
 
 # Column widths in points (sum = 537.3 = A4 width minus the reference margins).
-COL_WIDTHS = [64.0, 52.0, 158.0, 28.0, 170.0, 65.3]
-HEADERS = ["Day & Date", "Time", "Branch", "Sem", "Course Name", "Code"]
+COL_WIDTHS = [64.0, 52.0, 65.0, 120.0, 28.0, 143.0, 65.3]
+HEADERS = ["Day & Date", "Time", "Class", "Branch", "Sem", "Course Name", "Code"]
 
 PROGRAMMES = [  # (key, heading) in the mandatory order
     ("BTECH", "B.Tech."),
