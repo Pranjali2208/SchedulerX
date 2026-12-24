@@ -807,12 +807,14 @@ def build_docx(model):
                     row = table.rows[r]
                     keep = i < count  # keep the block together with its separator row
                     if i == 0:
-                        write_cell(row.cells[0], block["day_date"], COL_WIDTHS[0], C, keep_next=keep)
-                        write_cell(row.cells[1], block["time"], COL_WIDTHS[1], C, keep_next=keep)
-                    write_cell(row.cells[2], branch, COL_WIDTHS[2], L, keep_next=keep)
-                    write_cell(row.cells[3], sem, COL_WIDTHS[3], C, keep_next=keep)
-                    write_cell(row.cells[4], course, COL_WIDTHS[4], L, keep_next=keep)
-                    write_cell(row.cells[5], code, COL_WIDTHS[5], C, keep_next=keep)
+    write_cell(row.cells[0], block["day_date"], COL_WIDTHS[0], C, keep_next=keep)
+    write_cell(row.cells[1], block["time"], COL_WIDTHS[1], C, keep_next=keep)
+
+write_cell(row.cells[2], class_name, COL_WIDTHS[2], C, keep_next=keep)
+write_cell(row.cells[3], branch, COL_WIDTHS[3], L, keep_next=keep)
+write_cell(row.cells[4], sem, COL_WIDTHS[4], C, keep_next=keep)
+write_cell(row.cells[5], course, COL_WIDTHS[5], L, keep_next=keep)
+write_cell(row.cells[6], code, COL_WIDTHS[6], C, keep_next=keep)
                     row_props(row)
                     r += 1
                 if count > 1:  # vertical merge of Day & Date and Time, as in the reference
