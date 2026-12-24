@@ -420,8 +420,13 @@ def build_model(rows, academic_year=None, semester=None, timetable_status="draft
         if not blocks or blocks[-1]["key"] != entry["block_key"]:
             blocks.append({"key": entry["block_key"], "day_date": entry["day_date"],
                            "time": entry["time"], "rows": []})
-        blocks[-1]["rows"].append((entry["branch"], entry["sem"], entry["course"], entry["code"]))
-    # Year headings: "<Programme> - <Year>" (unclassified rows already carry their own label).
+blocks[-1]["rows"].append((
+    entry["class"],
+    entry["branch"],
+    entry["sem"],
+    entry["course"],
+    entry["code"]
+))    # Year headings: "<Programme> - <Year>" (unclassified rows already carry their own label).
     for section in sections:
         for year in section["years"]:
             if section["key"] == UNCLASSIFIED:
