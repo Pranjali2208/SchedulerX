@@ -375,6 +375,7 @@ def build_model(rows, academic_year=None, semester=None, timetable_status="draft
         entries.append({
             "index": index,
             "programme": programme,
+            "class": PROGRAMME_LABEL.get(programme, (row[3] or "").strip()),
             "year_rank": year_rank,
             "year_label": year_label if programme != UNCLASSIFIED else "Year not identified",
             "date_key": (parsed_date or date.max, raw_day),
