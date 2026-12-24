@@ -827,7 +827,7 @@ write_cell(row.cells[6], code, COL_WIDTHS[6], C, keep_next=keep)
                                 extra._element.getparent().remove(extra._element)
                         merged.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
                 sep = table.rows[r]  # thin separator row between sessions
-                for i in range(6):
+                for i in range(7):
                     set_cell_width(sep.cells[i], COL_WIDTHS[i])
                     par = sep.cells[i].paragraphs[0]
                     style_run(par.add_run(""), size=2)
