@@ -539,22 +539,16 @@ def build_pdf(model):
             [para(year["title"], group)] + [""] * 6,
             [para(h, head) for h in HEADERS]
         ]
-
         heights = [18, 15]
-
         styles = [
             ("GRID", (0, 0), (-1, -1), 0.7, colors.black),
             ("SPAN", (0, 0), (-1, 0)),
             ("BACKGROUND", (0, 0), (-1, 0), colors.Color(0.88, 0.88, 0.88)),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 5),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 3.5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
-            ("TOPPADDING", (0, 0), (-1, 1), 2.5),
-            ("BOTTOMPADDING", (0, 0), (-1, 1), 2.5),
-            ("LEFTPADDING", (4, 2), (4, -1), 2),
-            ("RIGHTPADDING", (4, 2), (4, -1), 2),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 3.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+            ("TOPPADDING", (0, 0), (-1, 1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, 1), 2.5),
+            ("LEFTPADDING", (4, 2), (4, -1), 2),("RIGHTPADDING", (4, 2), (4, -1), 2),
         ]
         for block in year["blocks"]:
             start = len(data)

@@ -185,6 +185,69 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
 .generate-btn{padding:14px 24px}
 .toast{bottom:24px;right:24px}
 @media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.config-row{grid-template-columns:1fr}}
+
+/* ===== DASHBOARD REFRESH (visual only) ===== */
+.dashboard{background:
+  radial-gradient(900px 480px at 100% 0,rgba(167,139,250,.20),transparent 65%),
+  radial-gradient(700px 420px at 20% 100%,rgba(56,189,248,.12),transparent 65%),#f3f5fb}
+.main{margin-right:auto;padding-top:28px}
+
+.sidebar{background:linear-gradient(175deg,#1e1b4b 0%,#172554 45%,#0b1120 100%)}
+.sidebar-brand{border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:10px;padding-bottom:20px}
+.sidebar li{position:relative}
+.sidebar li.active{background:linear-gradient(90deg,rgba(129,140,248,.42),rgba(129,140,248,.10))}
+.sidebar li.active:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:#a5b4fc}
+
+.topbar .eyebrow{font-size:10.5px;line-height:1.55;color:#6366f1}
+.topbar h1{font-size:30px;font-weight:800;color:#1e1b4b}
+
+.hero{background:linear-gradient(120deg,#1e1b4b 0%,#3730a3 45%,#6d28d9 100%);border-radius:24px;box-shadow:0 20px 45px rgba(55,48,163,.28)}
+.hero h2{font-size:27px;letter-spacing:-.4px}
+.hero-badge{background:rgba(16,185,129,.2);border-color:rgba(110,231,183,.45);color:#d1fae5;font-weight:700;border-radius:999px}
+
+.dashboard .cards{gap:14px}
+.dashboard .card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-content:center;align-items:center;padding:16px 18px;border-radius:18px;border-color:#e8eaf6;--accent:#4f46e5;--tint:#eef2ff}
+.dashboard .card:before{inset:0 0 auto 0;width:auto;height:3px;background:var(--accent)}
+.dashboard .card .icon{grid-row:span 2;width:48px;height:48px;margin:0;border-radius:14px;background:var(--tint);font-size:22px}
+.dashboard .card h2{font-size:25px;line-height:1.1;color:#1e1b4b}
+.dashboard .card p{line-height:1.35}
+.dashboard .card:nth-child(2){--accent:#0ea5e9;--tint:#e0f2fe}
+.dashboard .card:nth-child(3){--accent:#8b5cf6;--tint:#f3e8ff}
+.dashboard .card:nth-child(4){--accent:#10b981;--tint:#d1fae5}
+.dashboard .card:nth-child(5),.dashboard .card:nth-child(7){--accent:#f59e0b;--tint:#fef3c7}
+.dashboard .card:nth-child(6),.dashboard .card:nth-child(8){--accent:#ec4899;--tint:#fce7f3}
+
+.dashboard .panel{border-color:#e8eaf6;border-radius:22px;box-shadow:0 2px 4px rgba(30,27,75,.04),0 16px 40px rgba(30,27,75,.07)}
+.dashboard .panel-head h2{color:#1e1b4b;font-weight:800}
+.dashboard .step-badge{background:linear-gradient(135deg,#eef2ff,#f3e8ff);border:1px solid #ddd6fe}
+#uploadPanel{border-top:4px solid #6366f1}
+#uploadPanel .upload-zone{border-color:#a5b4fc;background:linear-gradient(135deg,#eef2ff,#faf5ff)}
+#uploadPanel .upload-zone:hover{border-color:#6366f1;box-shadow:0 10px 26px rgba(99,102,241,.14)}
+#uploadPanel .upload-icon{width:68px;height:68px;margin:0 auto 12px;display:grid;place-items:center;background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(99,102,241,.18)}
+.dashboard .select-field select,.dashboard .input-control,.dashboard .field input{border-color:#d8dcef;border-radius:12px;background-color:#fbfcff}
+.dashboard .select-field select:hover:not(:disabled),.dashboard .input-control:hover,.dashboard .field input:hover{border-color:#a5b4fc}
+.dashboard .select-field select:focus,.dashboard .input-control:focus,.dashboard .field input:focus{border-color:#6366f1;background-color:#fff}
+.dashboard .select-field select:disabled{background-color:#eef0f6}
+
+/* Morning / Afternoon time cards */
+#uploadPanel .grid-2>div:has(>.input-label){padding:18px;border-radius:18px;border:1px solid #fde68a;background:linear-gradient(160deg,#fffbeb,#fff)}
+#uploadPanel .grid-2>div:has(>.input-label)+div:has(>.input-label){border-color:#c7d2fe;background:linear-gradient(160deg,#eef2ff,#fff)}
+#uploadPanel .grid-2>div>.input-label{font-size:15px;font-weight:800;color:#92400e;margin-bottom:12px}
+#uploadPanel .grid-2>div>.input-label:before{content:"🌅  "}
+#uploadPanel .grid-2>div+div>.input-label{color:#3730a3}
+#uploadPanel .grid-2>div+div>.input-label:before{content:"🌇  "}
+
+#uploadPanel .action-bar{background:#f7f8fe;border:1px solid #e8eaf6;border-radius:16px;padding:16px}
+.dashboard .primary-btn{background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+.dashboard .generate-btn{box-shadow:0 12px 26px rgba(99,70,229,.35);font-size:15px}
+.dashboard .action-bar .secondary-btn:hover{border-color:#6366f1!important;color:#3730a3!important}
+.dashboard .workflow-item .num{background:linear-gradient(135deg,#4f46e5,#8b5cf6);color:#fff}
+.dashboard .schedule-table th{background:#1e1b4b}
+.dashboard .schedule-table tbody tr:nth-child(even) td{background:#fafaff}
+.dashboard button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+@media(max-width:560px){.dashboard .card{grid-template-columns:1fr;row-gap:6px}.dashboard .card .icon{grid-row:auto;width:40px;height:40px}.topbar h1{font-size:21px}.hero h2{font-size:21px}}
+.dashboard .panel-head .action-bar{border:0;padding:0;margin:0}
+@media(prefers-reduced-motion:reduce){.dashboard *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -206,18 +269,18 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
     </div>
 
     <div id="registerView">
-      <p class="auth-help">Create an account to access the Re-Exam Scheduler. All fields are required.</p>
+      <p class="auth-help">Registration is available only for ankitaa.patil@ritindia.edu and mahadev.dige@ritindia.edu. Choose your own password. All fields are required.</p>
       <div class="field"><label for="registerFullName">Full Name</label><input id="registerFullName" type="text" autocomplete="name" maxlength="100" placeholder="Enter your full name" required></div>
       <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter a valid email address" required></div>
-      <div class="field"><label for="registerPassword">Password</label><div class="password-wrap"><input id="registerPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button class="eye-btn" type="button" onclick="togglePassword('registerPassword',this)" aria-label="Show password">👁</button></div><small style="display:block;color:#64748b;font-size:11px;margin-top:5px">Use uppercase, lowercase, and at least one number.</small></div>
-      <div class="field"><label for="registerConfirmPassword">Confirm Password</label><div class="password-wrap"><input id="registerConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your password" required><button class="eye-btn" type="button" onclick="togglePassword('registerConfirmPassword',this)" aria-label="Show password">👁</button></div></div>
+      <div class="field"><label for="registerPassword">Password</label><div class="password-wrap"><input id="registerPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Create your password" required><button class="eye-btn" type="button" onclick="togglePassword('registerPassword',this)" aria-label="Show password">👁</button></div></div>
+      <div class="field"><label for="registerConfirmPassword">Confirm Password</label><div class="password-wrap"><input id="registerConfirmPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Re-enter your password" required><button class="eye-btn" type="button" onclick="togglePassword('registerConfirmPassword',this)" aria-label="Show password">👁</button></div></div>
       <button class="primary-btn login-submit" id="registerBtn" type="button" onclick="registerAccount()">Create Account</button>
       <div id="registerMessage" class="auth-message"></div>
     </div>
 
     <div id="loginView" class="hidden">
-      <p class="auth-help">Sign in with the email and password used during registration. Existing administrator login is still supported.</p>
-      <div class="field"><label for="user">Email or Administrator Username</label><input id="user" type="text" autocomplete="username" placeholder="Enter your email (or admin)"></div>
+      <p class="auth-help">Sign in with one of the two approved registered email accounts. Administrator access is also available using username <strong>admin</strong> and password <strong>admin</strong>.</p>
+      <div class="field"><label for="user">Email or Admin Username</label><input id="user" type="text" autocomplete="username" placeholder="Enter approved email or admin"></div>
       <div class="field"><label for="pass">Password</label><div class="password-wrap"><input id="pass" type="password" autocomplete="current-password" placeholder="Enter your password"><button class="eye-btn" type="button" onclick="togglePassword('pass',this)" aria-label="Show password">👁</button></div></div>
       <div class="login-actions"><span style="font-size:12px;color:#64748b">Secure account login</span><button class="link-btn" type="button" onclick="openReset()">Forgot Password?</button></div>
       <button class="primary-btn login-submit" id="loginBtn" onclick="login()">Sign In</button>
@@ -244,8 +307,8 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
       <div id="noEmailNotice" class="message error" style="display:none"></div>
     </div>
     <div id="resetStep" class="hidden">
-      <div class="field"><label for="newPassword">New Password</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><button class="eye-btn" type="button" onclick="togglePassword('newPassword',this)">👁</button></div><small style="display:block;color:#64748b;font-size:11px;margin-top:5px">Use uppercase, lowercase, and at least one number.</small></div>
-      <div class="field"><label for="confirmPassword">Confirm New Password</label><div class="password-wrap"><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Confirm new password"><button class="eye-btn" type="button" onclick="togglePassword('confirmPassword',this)">👁</button></div></div>
+      <div class="field"><label for="newPassword">New Password</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Enter any new password"><button class="eye-btn" type="button" onclick="togglePassword('newPassword',this)">👁</button></div></div>
+      <div class="field"><label for="confirmPassword">Confirm New Password</label><div class="password-wrap"><input id="confirmPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Confirm new password"><button class="eye-btn" type="button" onclick="togglePassword('confirmPassword',this)">👁</button></div></div>
       <div id="resetError" class="message error"></div>
       <div id="resetSuccess" class="message success"></div>
       <div style="display:flex;gap:10px;margin-top:10px"><button class="primary-btn" id="resetBtn" style="flex:1" onclick="resetPassword()">Reset Password</button><button class="secondary-btn" style="flex:1" onclick="closeReset()">Cancel</button></div>
@@ -260,9 +323,9 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
       <div><div class="eyebrow">Account security</div><h2>Change Password</h2><p style="color:#64748b;font-size:13px;margin-top:5px">Enter your current password and choose a new one.</p></div>
       <button class="close-btn" onclick="closeChangePassword()">×</button>
     </div>
-    <div class="field"><label for="currentPassword">Current Password</label><div class="password-wrap"><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Current password"><button class="eye-btn" type="button" onclick="togglePassword('currentPassword',this)">👁</button></div></div>
-    <div class="field"><label for="changeNewPassword">New Password</label><div class="password-wrap"><input id="changeNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><button class="eye-btn" type="button" onclick="togglePassword('changeNewPassword',this)">👁</button></div></div>
-    <div class="field"><label for="changeConfirmPassword">Confirm New Password</label><div class="password-wrap"><input id="changeConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Confirm new password"><button class="eye-btn" type="button" onclick="togglePassword('changeConfirmPassword',this)">👁</button></div></div>
+    <div class="field"><label for="currentPassword">Current Password</label><div class="password-wrap"><input id="currentPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Current password"><button class="eye-btn" type="button" onclick="togglePassword('currentPassword',this)">👁</button></div></div>
+    <div class="field"><label for="changeNewPassword">New Password</label><div class="password-wrap"><input id="changeNewPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Enter any new password"><button class="eye-btn" type="button" onclick="togglePassword('changeNewPassword',this)">👁</button></div></div>
+    <div class="field"><label for="changeConfirmPassword">Confirm New Password</label><div class="password-wrap"><input id="changeConfirmPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Confirm new password"><button class="eye-btn" type="button" onclick="togglePassword('changeConfirmPassword',this)">👁</button></div></div>
     <div id="changePwError" class="message error"></div>
     <div id="changePwSuccess" class="message success"></div>
     <div style="display:flex;gap:10px;margin-top:10px"><button class="primary-btn" id="changePwBtn" style="flex:1" onclick="changePassword()">Change Password</button><button class="secondary-btn" style="flex:1" onclick="closeChangePassword()">Cancel</button></div>
@@ -320,32 +383,13 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
         <div class="card"><div class="icon">🪑</div><h2 id="morningStudentCapacity">–</h2><p>Morning Student Capacity</p></div>
         <div class="card"><div class="icon">🪑</div><h2 id="afternoonStudentCapacity">–</h2><p>Afternoon Student Capacity</p></div>
       </div>
-      <div class="panel" id="workflowPanel"><div class="panel-head"><div><h2>How the scheduler works</h2><p>Simple flow from Excel input to final timetable.</p></div><span class="step-badge">DSA Workflow</span></div>
-        <div class="workflow">
-          <div class="workflow-item"><div class="num">1</div><strong>Upload Excel</strong><small>Student re-exam data</small></div>
-          <div class="workflow-item"><div class="num">2</div><strong>Process Data</strong><small>Clean & validate</small></div>
-          <div class="workflow-item"><div class="num">3</div><strong>Conflict Graph</strong><small>Find subject clashes</small></div>
-          <div class="workflow-item"><div class="num">4</div><strong>Graph Coloring</strong><small>Assign compatible slots</small></div>
-          <div class="workflow-item"><div class="num">5</div><strong>Calendar Slots</strong><small>Morning / afternoon</small></div>
-          <div class="workflow-item"><div class="num">6</div><strong>Export Excel</strong><small>Final timetable</small></div>
-        </div>
-      </div>
-      <div class="panel"><div class="panel-head"><div><h2>Security</h2><p>Administrator access and generated reports are protected by a server-side session.</p></div><span class="step-badge">Protected</span></div><div class="security-note">🔒 Passwords are stored as hashes, timetable generation requires login, downloads require login, and logout clears the active session.</div></div>
     </section>
 
     <section class="panel" id="uploadPanel">
       <div class="panel-head"><div><h2>Generate Re-Exam Timetable</h2><p>Configure the exam period and generate the schedule from your Excel database.</p></div><span class="step-badge">1 • Input & Configuration</span></div>
       <div class="upload-zone" id="uploadZone" onclick="document.getElementById('excelFile').click()">
-<div class="upload-icon">📊</div>
-<h3>Upload Database File</h3>
-<p>Upload an Excel database file (.xlsx or .xls).</p>
-<button type="button" class="secondary-btn"
-        onclick="event.stopPropagation();document.getElementById('excelFile').click()">
-    Browse File
-</button>
-<input class="file-input" type="file" id="excelFile"
-       accept=".xlsx,.xls">
-<div class="file-name" id="fileName">No file selected</div>      </div>
+        <div class="upload-icon">📊</div><h3>Upload Database File</h3><p>Upload Excel, PDF, PNG, or JPEG. PDF/images must contain a clear tabular database.</p><button type="button" class="secondary-btn" onclick="event.stopPropagation();document.getElementById('excelFile').click()">Browse File</button><input class="file-input" type="file" id="excelFile" accept=".xlsx,.xls,.pdf,.png,.jpg,.jpeg,image/png,image/jpeg,application/pdf"><div class="file-name" id="fileName">No file selected</div>
+      </div>
 
       
 
@@ -417,29 +461,45 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
 
     <div class="grid-2" style="margin-top:0">
 
-        <div class="grid-2" style="margin-top:0">
+        <div>
+            <div class="input-label">Morning Slot</div>
+            <div class="field" style="margin:0 0 12px">
+                <label for="morningStartTimeHour">Start Time</label>
+                <div style="display:flex;gap:8px">
+                    <select class="input-control" id="morningStartTimeHour" aria-label="Morning Start Time hour"></select>
+                    <select class="input-control" id="morningStartTimeMinute" aria-label="Morning Start Time minutes"></select>
+                    <select class="input-control" id="morningStartTimePeriod" aria-label="Morning Start Time AM or PM"></select>
+                </div>
+            </div>
+            <div class="field" style="margin:0">
+                <label for="morningEndTimeHour">End Time</label>
+                <div style="display:flex;gap:8px">
+                    <select class="input-control" id="morningEndTimeHour" aria-label="Morning End Time hour"></select>
+                    <select class="input-control" id="morningEndTimeMinute" aria-label="Morning End Time minutes"></select>
+                    <select class="input-control" id="morningEndTimePeriod" aria-label="Morning End Time AM or PM"></select>
+                </div>
+            </div>
+        </div>
 
-    <div class="field" style="margin:0">
-    <label for="morningStartTime">Morning Start Time</label>
-    <select class="input-control" id="morningStartTime"></select>
-</div>
-
-<div class="field" style="margin:0">
-    <label for="morningEndTime">Morning End Time</label>
-    <select class="input-control" id="morningEndTime"></select>
-</div>
-
-<div class="field" style="margin:0">
-    <label for="afternoonStartTime">Afternoon Start Time</label>
-    <select class="input-control" id="afternoonStartTime"></select>
-</div>
-
-<div class="field" style="margin:0">
-    <label for="afternoonEndTime">Afternoon End Time</label>
-    <select class="input-control" id="afternoonEndTime"></select>
-</div>
-
-</div>
+        <div>
+            <div class="input-label">Afternoon Slot</div>
+            <div class="field" style="margin:0 0 12px">
+                <label for="afternoonStartTimeHour">Start Time</label>
+                <div style="display:flex;gap:8px">
+                    <select class="input-control" id="afternoonStartTimeHour" aria-label="Afternoon Start Time hour"></select>
+                    <select class="input-control" id="afternoonStartTimeMinute" aria-label="Afternoon Start Time minutes"></select>
+                    <select class="input-control" id="afternoonStartTimePeriod" aria-label="Afternoon Start Time AM or PM"></select>
+                </div>
+            </div>
+            <div class="field" style="margin:0">
+                <label for="afternoonEndTimeHour">End Time</label>
+                <div style="display:flex;gap:8px">
+                    <select class="input-control" id="afternoonEndTimeHour" aria-label="Afternoon End Time hour"></select>
+                    <select class="input-control" id="afternoonEndTimeMinute" aria-label="Afternoon End Time minutes"></select>
+                    <select class="input-control" id="afternoonEndTimePeriod" aria-label="Afternoon End Time AM or PM"></select>
+                </div>
+            </div>
+        </div>
 
     </div>
 </div>
@@ -475,6 +535,17 @@ body{background:radial-gradient(1100px 500px at 85% -10%,#e0e7ff 0,transparent 6
       <div class="table-container"><table class="schedule-table"><thead><tr><th>Day</th><th>Date</th><th>Morning<br><small id="morningSlotLabel">10:30 AM – 01:30 PM</small></th><th>Afternoon<br><small id="afternoonSlotLabel">02:30 PM – 05:30 PM</small></th></tr></thead><tbody id="timetableBody"></tbody></table></div>
     </section>
 
+      <div class="panel" id="workflowPanel"><div class="panel-head"><div><h2>How the scheduler works</h2><p>Simple flow from Excel input to final timetable.</p></div><span class="step-badge">DSA Workflow</span></div>
+        <div class="workflow">
+          <div class="workflow-item"><div class="num">1</div><strong>Upload Excel</strong><small>Student re-exam data</small></div>
+          <div class="workflow-item"><div class="num">2</div><strong>Process Data</strong><small>Clean & validate</small></div>
+          <div class="workflow-item"><div class="num">3</div><strong>Conflict Graph</strong><small>Find subject clashes</small></div>
+          <div class="workflow-item"><div class="num">4</div><strong>Graph Coloring</strong><small>Assign compatible slots</small></div>
+          <div class="workflow-item"><div class="num">5</div><strong>Calendar Slots</strong><small>Morning / afternoon</small></div>
+          <div class="workflow-item"><div class="num">6</div><strong>Export Excel</strong><small>Final timetable</small></div>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Security</h2><p>Administrator access and generated reports are protected by a server-side session.</p></div><span class="step-badge">Protected</span></div><div class="security-note">🔒 Passwords are stored as hashes, timetable generation requires login, downloads require login, and logout clears the active session.</div></div>
     <section class="panel" id="settingsPanel">
       <div class="panel-head"><div><h2>Settings & Registered Accounts</h2><p>Account records are saved on the server so registered users can sign in later.</p></div><span class="step-badge">Account Security</span></div>
       <div class="security-note">🔒 Passwords are stored as one-way secure hashes, never as readable text. The administrator can view registered users' names, email addresses, and registration dates here; passwords cannot be viewed.</div>
@@ -571,7 +642,9 @@ async function registerAccount(){
   document.getElementById('registerMessage').style.display='none';
   if(!full_name||!email||!password||!confirm_password){showAuthMessage('registerMessage','Please complete all required fields.','error');return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showAuthMessage('registerMessage','Enter a valid email address.','error');return}
-  if(password.length<8||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){showAuthMessage('registerMessage','Password must be at least 8 characters and include uppercase, lowercase, and a number.','error');return}
+  if(password.length>128){showAuthMessage('registerMessage','Password must be 128 characters or fewer.','error');return}
+  const approvedEmails=['ankitaa.patil@ritindia.edu','mahadev.dige@ritindia.edu'];
+  if(!approvedEmails.includes(email)){showAuthMessage('registerMessage','Only the two approved RIT email addresses can register.','error');return}
   if(password!==confirm_password){showAuthMessage('registerMessage','Password and confirm password do not match.','error');return}
   btn.disabled=true;btn.textContent='Creating account…';
   try{
@@ -600,9 +673,12 @@ function applyAccountDisplay(user){
 }
 function openResetFromDashboard(){openChangePassword()}
 async function login(){
-  const email=document.getElementById('user').value.trim(),password=document.getElementById('pass').value,btn=document.getElementById('loginBtn'),err=document.getElementById('loginError');
+  const email=document.getElementById('user').value.trim().toLowerCase(),password=document.getElementById('pass').value,btn=document.getElementById('loginBtn'),err=document.getElementById('loginError');
   err.style.display='none';
   if(!email||!password){showAuthMessage('loginError','Please enter your email/administrator username and password.','error');return}
+  const approvedEmails=['ankitaa.patil@ritindia.edu','mahadev.dige@ritindia.edu'];
+  // Only the two approved registered email accounts or the separate admin username may sign in.
+  if(email!=='admin'&&!approvedEmails.includes(email)){showAuthMessage('loginError','Only the two approved RIT email accounts can sign in. Admin access uses username admin.','error');return}
   btn.disabled=true;btn.textContent='Signing in…';
   try{
     const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const d=await r.json();
@@ -635,7 +711,7 @@ async function logout(){try{await fetch('/auth/logout',{method:'POST'})}catch(e)
 let resetToken=null,emailResetEnabled=false;
 function hideMsgs(...ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'})}
 function showMsg(id,text){const el=document.getElementById(id);el.textContent=text;el.style.display='block'}
-function passwordProblem(p){return (p.length<8||p.length>128||!/[a-z]/.test(p)||!/[A-Z]/.test(p)||!/[0-9]/.test(p))?'Password must be 8–128 characters and include uppercase, lowercase, and a number.':null}
+function passwordProblem(p){return p.length>128?'Password must be 128 characters or fewer.':null}
 function showResetStep(step){
   document.getElementById('forgotStep').classList.toggle('hidden',step!=='forgot');
   document.getElementById('resetStep').classList.toggle('hidden',step!=='reset');
@@ -646,7 +722,7 @@ function openReset(){
   resetToken=null;hideMsgs('forgotError','forgotSuccess','resetError','resetSuccess','noEmailNotice');
   showResetStep('forgot');
   document.getElementById('forgotFields').classList.toggle('hidden',!emailResetEnabled);
-  if(!emailResetEnabled)showMsg('noEmailNotice','Email delivery is not configured on this server, so reset links cannot be emailed. Please ask the administrator to generate a one-time reset link (see the README).');
+  if(!emailResetEnabled)showMsg('noEmailNotice','Email delivery is not configured. Ask the administrator to generate a one-time reset link using: python manage.py reset-link <registered-email>');
   document.getElementById('resetUser').value=document.getElementById('user').value.trim();
   document.getElementById('resetModal').classList.remove('hidden');
 }
@@ -721,40 +797,46 @@ function removeHoliday(h){selectedHolidays=selectedHolidays.filter(x=>x!==h);ren
 function setProgress(step,title){document.getElementById('progressPanel').style.display='block';document.getElementById('progressTitle').textContent=title;document.getElementById('progressFill').style.width=(step*20)+'%';for(let i=1;i<=5;i++)document.getElementById('p'+i).classList.toggle('done',i<=step)}
 function fileNameUpdate(){const f=document.getElementById('excelFile').files[0];document.getElementById('fileName').textContent=f?`✓ ${f.name} • ${(f.size/1024/1024).toFixed(2)} MB`:'No file selected'}
 function populateTimeDropdowns() {
-    const ids = [
-        'morningStartTime',
-        'morningEndTime',
-        'afternoonStartTime',
-        'afternoonEndTime'
-    ];
-
-    ids.forEach(id => {
+    const two = n => String(n).padStart(2, '0');
+    const fill = (id, items) => {
         const select = document.getElementById(id);
+        items.forEach(([value, text]) => select.add(new Option(text, value)));
+    };
 
-        for (let hour = 0; hour < 24; hour++) {
-            for (let minute = 0; minute < 60; minute += 30) {
-
-                const period = hour >= 12 ? 'PM' : 'AM';
-                const hour12 = hour % 12 || 12;
-
-                const time =
-                    String(hour12).padStart(2, '0') + ':' +
-                    String(minute).padStart(2, '0') + ' ' +
-                    period;
-
-                const option = document.createElement('option');
-                option.value = time;
-                option.textContent = time;
-
-                select.appendChild(option);
-            }
-        }
+    ['morningStartTime', 'morningEndTime', 'afternoonStartTime', 'afternoonEndTime'].forEach(id => {
+        fill(id + 'Hour', Array.from({length: 12}, (_, i) => [two(i + 1), String(i + 1)]));
+        fill(id + 'Minute', Array.from({length: 60}, (_, i) => [two(i), two(i)]));
+        fill(id + 'Period', [['AM', 'AM'], ['PM', 'PM']]);
     });
 
-    document.getElementById('morningStartTime').value = '10:30 AM';
-    document.getElementById('morningEndTime').value = '01:30 PM';
-    document.getElementById('afternoonStartTime').value = '02:30 PM';
-    document.getElementById('afternoonEndTime').value = '05:30 PM';
+    setTimeValue('morningStartTime', '10:30 AM');
+    setTimeValue('morningEndTime', '01:30 PM');
+    setTimeValue('afternoonStartTime', '02:30 PM');
+    setTimeValue('afternoonEndTime', '05:30 PM');
+}
+
+// The three dropdowns of one entry, read as 'hh:mm AM'.
+function getTimeValue(id) {
+    const v = part => document.getElementById(id + part).value;
+    return v('Hour') + ':' + v('Minute') + ' ' + v('Period');
+}
+
+// Accepts 'hh:mm AM' or 24-hour 'HH:MM'; anything else leaves the dropdowns unchanged.
+function setTimeValue(id, time) {
+    const match = String(time).trim().toUpperCase().match(/^(\d{1,2}):([0-5]\d)\s*(AM|PM)?$/);
+    if (!match) return;
+
+    let hour = Number(match[1]);
+    let period = match[3];
+    if (period ? (hour < 1 || hour > 12) : hour > 23) return;
+    if (!period) {
+        period = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12 || 12;
+    }
+
+    document.getElementById(id + 'Hour').value = String(hour).padStart(2, '0');
+    document.getElementById(id + 'Minute').value = match[2];
+    document.getElementById(id + 'Period').value = period;
 }
 
 populateTimeDropdowns();
@@ -780,10 +862,7 @@ function to24Hour(time) {
     return String(hours).padStart(2, "0") + ":" +
            String(minutes).padStart(2, "0");
 }
-async function generateTimetable(){const f=document.getElementById('excelFile').files[0],course=document.getElementById('courseSelect').value,year=document.getElementById('yearSelect').value,m=document.getElementById('morningPapers').value,a=document.getElementById('afternoonPapers').value,key=course+'|'+year;if(!f){
-    toast('Please upload an Excel database file (.xlsx or .xls) first.');
-    return;
-}if(!course||!year){toast('Please select course and academic year.');return}if(!courseYearStartDates[key]){toast('Add a starting date for the selected Course + Year.');return}if(+m<=0||+a<=0){toast('Paper capacity must be greater than 0.');return}const tv = id => document.getElementById(id).value.trim();
+async function generateTimetable(){const f=document.getElementById('excelFile').files[0],course=document.getElementById('courseSelect').value,year=document.getElementById('yearSelect').value,m=document.getElementById('morningPapers').value,a=document.getElementById('afternoonPapers').value,key=course+'|'+year;if(!f){toast('Please upload an Excel, PDF, PNG, or JPEG database file first.');return}if(!course||!year){toast('Please select course and academic year.');return}if(!courseYearStartDates[key]){toast('Add a starting date for the selected Course + Year.');return}if(+m<=0||+a<=0){toast('Paper capacity must be greater than 0.');return}const tv = id => getTimeValue(id);
 
 const slotTimes = [
     ['Morning', 'morningStartTime', 'morningEndTime'],
@@ -806,8 +885,7 @@ for (const [label, startId, endId] of slotTimes) {
 }const ms=document.getElementById('morningStudents').value.trim(),as_=document.getElementById('afternoonStudents').value.trim();for(const [v,l] of [[ms,'Morning'],[as_,'Afternoon']]){if(v!==''&&!/^[0-9]+$/.test(v)||v!==''&&+v<=0){toast(l+' student capacity must be a positive whole number.');return}}const fd=new FormData();fd.append('file',f);fd.append('timetable_status',document.getElementById('timetableStatusSelect').value);fd.append('course',course);fd.append('academic_year',document.getElementById('academicYearSelect').value);fd.append('semester',document.getElementById('semesterSelect').value);fd.append('exam_type', document.getElementById('examType').value);fd.append('year',year);fd.append('start_date',courseYearStartDates[key]);fd.append('course_year_start_dates',JSON.stringify(courseYearStartDates));fd.append('holiday_dates',JSON.stringify(selectedHolidays));fd.append('morning_papers',m);fd.append('afternoon_papers',a);fd.append('morning_students',ms);fd.append('afternoon_students',as_);fd.append('morning_start', to24Hour(tv('morningStartTime')));
 fd.append('morning_end', to24Hour(tv('morningEndTime')));
 fd.append('afternoon_start', to24Hour(tv('afternoonStartTime')));
-fd.append('afternoon_end', to24Hour(tv('afternoonEndTime')));fd.append('remove_labs',(document.getElementById('removeLabs')?.checked||false));document.getElementById('message').style.display='none';setProgress(1,'Reading uploaded database…');let timer=setInterval(()=>{const current=Math.min(4,Math.round((Date.now()%5000)/1000)+1);setProgress(current,['','Reading uploaded database…','Processing student data…','Building conflict graph…','Applying graph coloring…'][current]||'Scheduling…')},900);try{const r=await fetch('/generate',{method:'POST',body:fd});const d=await r.json();clearInterval(timer);if(r.status===401){logout();toast('Session expired. Please log in again.');return}if(d.success){setProgress(5,'Creating Excel output…');document.getElementById('studentCount').textContent=d.students;document.getElementById('subjectCount').textContent=d.subjects;document.getElementById('reexamCount').textContent=d.students;document.getElementById('examDays').textContent=d.exam_days;document.getElementById('morningCapacity').textContent=d.morning_capacity;document.getElementById('afternoonCapacity').textContent=d.afternoon_capacity;document.getElementById('morningStudentCapacity').textContent=d.morning_student_capacity||'–';document.getElementById('afternoonStudentCapacity').textContent=d.afternoon_student_capacity||'–';document.getElementById('metaCourse').textContent=d.course;document.getElementById('metaYear').textContent=d.year;document.getElementById('metaSession').textContent=d.academic_session;document.getElementById('metaSemester').textContent=d.semester;document.getElementById('metaStart').textContent=formatSavedDate(d.start_date);document.getElementById('metaDays').textContent=d.exam_days;displayTimetable(d.schedule);const msg=document.getElementById('message');msg.className='message success';msg.textContent=`✓ Timetable generated successfully for ${d.course} - ${d.year}. ${d.remove_labs?'Lab/practical courses were removed. ':''}${d.holidays.length?`Excluded ${d.holidays.length} holiday date(s).`:''}`+((d.unscheduled||[]).length?` ⚠ ${d.unscheduled.length} exam(s) could NOT be scheduled: `+d.unscheduled.map(u=>`${u.code} (${u.students} students > ${u.slot} capacity ${u.student_capacity})`).join('; ')+'.':'');if((d.unscheduled||[]).length){msg.className='message error'}msg.style.display='block';addNotification('Timetable generated',`Schedule created for ${d.course} - ${d.year} with ${d.exam_days} exam day(s).`,'📅',true);scheduleNextExamReminder(d.schedule);toast((d.timetable_status==='final'?'Final':'Draft')+' timetable generated successfully');document.getElementById('timetableSection').scrollIntoView({behavior:'smooth'})}else{showError(d.error||'Unable to generate timetable.')}}catch(e){clearInterval(timer);showError('Error connecting to backend: '+e.message)}finally{setTimeout(()=>{document.getElementById('progressPanel').style.display='none'},1800)}}
-fd.append('end_subject_codes',document.getElementById('endSubjectCodes').value.trim());
+fd.append('afternoon_end', to24Hour(tv('afternoonEndTime')));fd.append('remove_labs',(document.getElementById('removeLabs')?.checked||false));fd.append('end_subject_codes',document.getElementById('endSubjectCodes').value.trim());document.getElementById('message').style.display='none';setProgress(1,'Reading uploaded database…');let timer=setInterval(()=>{const current=Math.min(4,Math.round((Date.now()%5000)/1000)+1);setProgress(current,['','Reading uploaded database…','Processing student data…','Building conflict graph…','Applying graph coloring…'][current]||'Scheduling…')},900);try{const r=await fetch('/generate',{method:'POST',body:fd});const d=await r.json();clearInterval(timer);if(r.status===401){logout();toast('Session expired. Please log in again.');return}if(d.success){setProgress(5,'Creating Excel output…');document.getElementById('studentCount').textContent=d.students;document.getElementById('subjectCount').textContent=d.subjects;document.getElementById('reexamCount').textContent=d.students;document.getElementById('examDays').textContent=d.exam_days;document.getElementById('morningCapacity').textContent=d.morning_capacity;document.getElementById('afternoonCapacity').textContent=d.afternoon_capacity;document.getElementById('morningStudentCapacity').textContent=d.morning_student_capacity||'–';document.getElementById('afternoonStudentCapacity').textContent=d.afternoon_student_capacity||'–';document.getElementById('metaCourse').textContent=d.course;document.getElementById('metaYear').textContent=d.year;document.getElementById('metaSession').textContent=d.academic_session;document.getElementById('metaSemester').textContent=d.semester;document.getElementById('metaStart').textContent=formatSavedDate(d.start_date);document.getElementById('metaDays').textContent=d.exam_days;displayTimetable(d.schedule);const msg=document.getElementById('message');msg.className='message success';msg.textContent=`✓ Timetable generated successfully for ${d.course} - ${d.year}. ${d.remove_labs?'Lab/practical courses were removed. ':''}${d.holidays.length?`Excluded ${d.holidays.length} holiday date(s).`:''}`+((d.end_scheduled_codes||[]).length?` Scheduled at the end: ${d.end_scheduled_codes.join(', ')}.`:'')+((d.unscheduled||[]).length?` ⚠ ${d.unscheduled.length} exam(s) could NOT be scheduled: `+d.unscheduled.map(u=>`${u.code} (${u.students} students > ${u.slot} capacity ${u.student_capacity})`).join('; ')+'.':'');if((d.unscheduled||[]).length){msg.className='message error'}msg.style.display='block';addNotification('Timetable generated',`Schedule created for ${d.course} - ${d.year} with ${d.exam_days} exam day(s).`,'📅',true);scheduleNextExamReminder(d.schedule);toast((d.timetable_status==='final'?'Final':'Draft')+' timetable generated successfully');document.getElementById('timetableSection').scrollIntoView({behavior:'smooth'})}else{showError(d.error||'Unable to generate timetable.')}}catch(e){clearInterval(timer);showError('Error connecting to backend: '+e.message)}finally{setTimeout(()=>{document.getElementById('progressPanel').style.display='none'},1800)}}
 function showError(msg){const el=document.getElementById('message');el.className='message error';el.textContent='✕ '+msg;el.style.display='block'}
 function formatSubject(s){if(s&&typeof s==='object'){const code=s.code||'',name=s.name||'',g=name.toLowerCase().includes('engineering graphics')||['SH1135','SH1136'].includes(code.toUpperCase());return `<div class="subject-item"><div class="subject-code">${escapeHtml(code)}</div><div class="subject-name">${escapeHtml(name)}</div>${(s.students!==null&&s.students!==undefined)?`<div class="subject-time">${escapeHtml(s.students)} students</div>`:''}${g?'<div class="subject-time">10:30 AM - 02:30 PM</div>':''}</div>`}return `<div class="subject-item"><div class="subject-code">${escapeHtml(String(s||''))}</div></div>`}
 function formatSubjectList(a){return a&&a.length?a.map(formatSubject).join(''):'<div class="free-slot">Free slot</div>'}
@@ -820,7 +898,7 @@ function fmtSlotTime(v) {
 }
 
 function updateSlotLabels() {
-    const g = id => document.getElementById(id).value;
+    const g = id => getTimeValue(id);
 
     const mo = fmtSlotTime(g('morningStartTime')) +
         ' – ' + fmtSlotTime(g('morningEndTime'));
@@ -840,39 +918,19 @@ function updateSlotLabels() {
     ];
 
     ids.forEach(id => {
-        const el = document.getElementById(id);
-
         try {
             const savedValue = localStorage.getItem('reexam_' + id);
-
-            if (savedValue) {
-                const converted = to24Hour(savedValue);
-
-                // Convert previously saved 24-hour values to 12-hour format.
-                if (converted) {
-                    const [h, m] = converted.split(':').map(Number);
-                    const period = h >= 12 ? 'PM' : 'AM';
-                    const hour12 = h % 12 || 12;
-
-                    el.value =
-                        String(hour12).padStart(2, '0') +
-                        ':' + String(m).padStart(2, '0') +
-                        ' ' + period;
-                } else {
-                    if (![...el.options].some(option => option.value === savedValue)) {
-    el.add(new Option(savedValue, savedValue));
-}
-el.value = savedValue;
-                }
-            }
+            if (savedValue) setTimeValue(id, savedValue);
         } catch(e) {}
 
-        el.addEventListener('change', () => {
-            try {
-                localStorage.setItem('reexam_' + id, el.value);
-            } catch(e) {}
+        ['Hour', 'Minute', 'Period'].forEach(part => {
+            document.getElementById(id + part).addEventListener('change', () => {
+                try {
+                    localStorage.setItem('reexam_' + id, getTimeValue(id));
+                } catch(e) {}
 
-            updateSlotLabels();
+                updateSlotLabels();
+            });
         });
     });
 

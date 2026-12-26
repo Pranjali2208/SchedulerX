@@ -46,16 +46,26 @@ SESSION_SECONDS = 30 * 60
 MAX_PASSWORD_LENGTH = 128
 MAX_FIELD_LENGTH = 254
 EMAIL_RE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
-PASSWORD_RULE_MESSAGE = ("Password must be 8–128 characters and include uppercase, "
-                         "lowercase, and a number.")
+PASSWORD_RULE_MESSAGE = "Enter a password (maximum 128 characters)."
+
+# Only these two institutional email addresses may register or sign in as
+# regular users. They choose their own passwords during registration.
+APPROVED_USER_EMAILS = frozenset({
+    "ankitaa.patil@ritindia.edu",
+    "mahadev.dige@ritindia.edu",
+})
+
+
+def is_approved_user_email(email):
+    """Return True only for one of the two approved regular-user email IDs."""
+    return isinstance(email, str) and email.strip().lower() in APPROVED_USER_EMAILS
 GENERIC_LOGIN_ERROR = "Invalid email/username or password."
 GENERIC_SERVER_ERROR = "Something went wrong on the server. Please try again."
 INVALID_TOKEN_ERROR = "This password reset link is invalid or has expired. Please request a new one."
 FORGOT_MESSAGE = ("If an account exists for that address, a password reset link has been "
                   "sent. The link is valid for a limited time and can be used once.")
-NO_EMAIL_MESSAGE = ("Email delivery is not configured on this server, so reset links cannot "
-                    "be emailed. Please ask the administrator to generate a one-time reset "
-                    "link from the server (see README).")
+NO_EMAIL_MESSAGE = ("Email delivery is not configured. Ask the administrator to generate a "
+                    "one-time reset link using: python manage.py reset-link <registered-email>.")
 
 _LOCK = threading.RLock()
 _DUMMY_HASH = generate_password_hash(secrets.token_hex(16))  # equalises timing for unknown accounts
@@ -138,9 +148,8 @@ def _field(data, key, max_length=MAX_FIELD_LENGTH + 1):
 
 
 def password_problem(password):
-    if (not isinstance(password, str) or not 8 <= len(password) <= MAX_PASSWORD_LENGTH
-            or not re.search(r"[a-z]", password) or not re.search(r"[A-Z]", password)
-            or not re.search(r"\d", password)):
+    """Passwords may contain any characters; only empty/overlong values are rejected."""
+    if not isinstance(password, str) or not password or len(password) > MAX_PASSWORD_LENGTH:
         return PASSWORD_RULE_MESSAGE
     return None
 
@@ -245,9 +254,15 @@ def save_registered_users(users):
 
 
 def find_user(email):
+    # Never look up a regular-user account unless its email is on the fixed
+    # institutional allowlist. This protects login, recovery and session flows.
     email = str(email).strip().lower()
+    if not is_approved_user_email(email):
+        return None
     return next((u for u in load_registered_users()
-                 if isinstance(u, dict) and str(u.get("email", "")).lower() == email), None)
+                 if isinstance(u, dict)
+                 and str(u.get("email", "")).strip().lower() == email
+                 and is_approved_user_email(u.get("email", ""))), None)
 
 
 def migrate_legacy_fields():
@@ -276,6 +291,47 @@ def migrate_legacy_fields():
     return removed
 
 
+def enforce_approved_user_allowlist():
+    """Delete legacy regular-user accounts that are outside the two-email allowlist.
+
+    This runs once when the application starts. It prevents accounts created by an
+    older, unrestricted version of the app from remaining usable after an update.
+    The separate administrator credentials are stored elsewhere and are untouched.
+    """
+    with _LOCK:
+        users = load_registered_users()
+        kept_users = [u for u in users
+                      if isinstance(u, dict) and is_approved_user_email(u.get("email", ""))]
+        removed_ids = {str(u.get("id")) for u in users
+                       if isinstance(u, dict) and u.get("id")
+                       and not is_approved_user_email(u.get("email", ""))}
+
+        if len(kept_users) != len(users):
+            save_registered_users(kept_users)
+
+        if removed_ids:
+            # Revoke any sessions and reset links belonging to removed legacy users.
+            sessions = _load_sessions()
+            kept_sessions = {key: value for key, value in sessions.items()
+                             if not (isinstance(value, dict)
+                                     and isinstance(value.get("account"), str)
+                                     and value["account"].startswith("user:")
+                                     and value["account"].split(":", 1)[1] in removed_ids)}
+            if len(kept_sessions) != len(sessions):
+                _write_json(_cfg("SESSIONS_FILE"), kept_sessions)
+
+            tokens = _load_tokens()
+            kept_tokens = [token for token in tokens
+                           if not (isinstance(token, dict)
+                                   and isinstance(token.get("account"), str)
+                                   and token["account"].startswith("user:")
+                                   and token["account"].split(":", 1)[1] in removed_ids)]
+            if len(kept_tokens) != len(tokens):
+                _write_json(_cfg("RESET_TOKENS_FILE"), kept_tokens)
+
+        return len(users) - len(kept_users)
+
+
 # =========================================================
 # SERVER-SIDE SESSION REGISTRY
 # =========================================================
@@ -295,7 +351,11 @@ def _account_password_hash(account):
         creds = load_credentials()
         return creds["password_hash"] if creds["username"] == ident else None
     user = next((u for u in load_registered_users() if isinstance(u, dict) and u.get("id") == ident), None)
-    return user.get("password_hash") if user else None
+    # Also invalidate any sessions from accounts created before the allowlist
+    # was introduced. Such accounts can no longer access the application.
+    if not user or not is_approved_user_email(user.get("email", "")):
+        return None
+    return user.get("password_hash")
 
 
 def _start_session(account, role, username, full_name, email, password_hash):
@@ -436,7 +496,8 @@ def consume_reset_token(token, new_password):
         else:
             users = load_registered_users()
             user = next((u for u in users if isinstance(u, dict) and u.get("id") == ident), None)
-            if user and entry.get("fp") == _fingerprint(user.get("password_hash", "")):
+            if (user and is_approved_user_email(user.get("email", ""))
+                    and entry.get("fp") == _fingerprint(user.get("password_hash", ""))):
                 user["password_hash"] = new_hash
                 user["password_changed_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
                 save_registered_users(users)
@@ -463,6 +524,8 @@ def create_reset_link_for(identifier):
     if identifier == creds["username"].lower():
         account, password_hash = "admin:" + creds["username"], creds["password_hash"]
     else:
+        if not is_approved_user_email(identifier):
+            return None
         user = find_user(identifier)
         if not user:
             return None
@@ -531,6 +594,10 @@ def _issue_and_send_reset(identifier):
             return
         account, password_hash = "admin:" + creds["username"], creds["password_hash"]
     else:
+        # Do not issue password-reset links for any non-approved email address,
+        # including legacy accounts that may still exist in the JSON file.
+        if not is_approved_user_email(identifier):
+            return
         user = find_user(identifier)
         if not user:
             return
@@ -578,12 +645,21 @@ def auth_register():
     password = _field(data, "password", MAX_PASSWORD_LENGTH + 1)
     confirm_password = _field(data, "confirm_password", MAX_PASSWORD_LENGTH + 1)
 
+    # Registration is restricted on the server. No other address (including
+    # accounts left by an older unrestricted version) may create an account.
+    if email and not is_approved_user_email(email):
+        return jsonify({"success": False,
+                        "error": "Registration is restricted to ankitaa.patil@ritindia.edu and mahadev.dige@ritindia.edu only."}), 403
+
     if not full_name or not email or not password or not confirm_password:
         return jsonify({"success": False, "error": "Please complete all required fields."}), 400
     if len(full_name) < 2 or len(full_name) > 100:
         return jsonify({"success": False, "error": "Enter your full name (2–100 characters)."}), 400
     if len(email) > MAX_FIELD_LENGTH or not EMAIL_RE.fullmatch(email):
         return jsonify({"success": False, "error": "Enter a valid email address."}), 400
+    if not is_approved_user_email(email):
+        return jsonify({"success": False,
+                        "error": "Only the two approved RIT email addresses can register."}), 403
     problem = password_problem(password)
     if problem:
         return jsonify({"success": False, "error": problem}), 400
@@ -609,30 +685,51 @@ def auth_register():
 @auth_bp.route("/auth/login", methods=["POST"])
 @safe_route
 def auth_login():
-    ip = _client_ip()
-    if limiter.blocked("login-ip:" + ip, 30, 600):
-        return _too_many()
-    limiter.hit("login-ip:" + ip, 600)
-
     data = _payload()
     identifier = _field(data, "email", MAX_FIELD_LENGTH + 1) or _field(data, "username", MAX_FIELD_LENGTH + 1)
     identifier = identifier.strip()
     password = _field(data, "password", MAX_PASSWORD_LENGTH + 1)
+
+    # The administrator uses the separate username/password account. Treat
+    # the built-in "admin" name and the stored administrator username as the
+    # same admin identity, case-insensitively. This is important when an
+    # existing instance has retained a differently-capitalized username.
+    # Admin sign-ins never enter the regular-user rate limiter.
+    creds = load_credentials()
+    stored_admin_username = str(creds.get("username", "")).strip()
+    is_admin_login = identifier.casefold() in {
+        "admin", stored_admin_username.casefold()
+    }
+    ip = _client_ip()
+    if not is_admin_login:
+        if limiter.blocked("login-ip:" + ip, 30, 600):
+            return _too_many()
+        limiter.hit("login-ip:" + ip, 600)
+
     if not identifier or not password:
         return jsonify({"success": False, "error": "Please enter your email/administrator username and password."}), 400
 
+    # Only the administrator username or one of the two approved user emails
+    # is a valid sign-in identity. Reject all other emails before account lookup.
+    if not is_admin_login and not is_approved_user_email(identifier):
+        check_password_hash(_DUMMY_HASH, password)
+        return jsonify({"success": False, "error": GENERIC_LOGIN_ERROR}), 401
+
     pair_key = f"login-fail:{ip}:{identifier.lower()}"
     account_key = f"login-fail-acct:{identifier.lower()}"
-    if limiter.blocked(pair_key, 5, 900) or limiter.blocked(account_key, 25, 900):
+    if not is_admin_login and (limiter.blocked(pair_key, 5, 900) or limiter.blocked(account_key, 25, 900)):
         return _too_many()
 
-    creds = load_credentials()
     account = role = username = full_name = email = password_hash = None
-    if identifier == creds["username"]:
+    if is_admin_login:
+        # Keep the existing administrator credentials completely separate from
+        # public registration. The default remains username=admin/password=admin.
+        # Both the stored username and the "admin" alias use the same password
+        # hash; the password itself is never hard-coded into the login route.
         password_hash = creds["password_hash"]
         if check_password_hash(password_hash, password):
             account, role, username, full_name, email = "admin:" + creds["username"], "administrator", creds["username"], "Administrator", ""
-    else:
+    elif is_approved_user_email(identifier):
         user = find_user(identifier)
         if user:
             password_hash = str(user.get("password_hash", ""))
@@ -640,14 +737,18 @@ def auth_login():
                 account, role = "user:" + user["id"], "user"
                 username, full_name, email = user["email"], user.get("full_name", ""), user["email"]
         else:
-            check_password_hash(_DUMMY_HASH, password)  # same work for unknown accounts
+            check_password_hash(_DUMMY_HASH, password)  # same work for an approved but unregistered address
+    else:
+        check_password_hash(_DUMMY_HASH, password)  # other emails are never valid user accounts
 
     if not account:
-        limiter.hit(pair_key, 900)
-        limiter.hit(account_key, 900)
+        if not is_admin_login:
+            limiter.hit(pair_key, 900)
+            limiter.hit(account_key, 900)
         return jsonify({"success": False, "error": GENERIC_LOGIN_ERROR}), 401
 
-    limiter.clear(pair_key)
+    if not is_admin_login:
+        limiter.clear(pair_key)
     _start_session(account, role, username, full_name, email, password_hash)
     return jsonify({"success": True, "username": username, "full_name": full_name, "email": email, "role": role})
 
@@ -666,7 +767,8 @@ def auth_registered_users():
     entry = current_session()
     if not entry or entry.get("role") != "administrator":
         return jsonify({"success": False, "error": "Only the administrator can view the registered accounts list."}), 403
-    users = [u for u in load_registered_users() if isinstance(u, dict)]
+    users = [u for u in load_registered_users()
+             if isinstance(u, dict) and is_approved_user_email(u.get("email", ""))]
     public_users = [{
         "full_name": u.get("full_name", ""),
         "email": u.get("email", ""),
@@ -750,9 +852,6 @@ def auth_change_password():
         return jsonify({"success": False, "error": problem}), 400
     if new_password != confirm_password:
         return jsonify({"success": False, "error": "New password and confirm password do not match."}), 400
-    if new_password == current:
-        return jsonify({"success": False, "error": "Choose a new password that is different from the current one."}), 400
-
     with _LOCK:
         old_hash = _account_password_hash(account)
         if old_hash is None or not check_password_hash(old_hash, current):
@@ -789,7 +888,44 @@ def auth_change_password():
 # APP INTEGRATION
 # =========================================================
 
+def _identity_allowlist_guard():
+    """Central, fail-closed access policy for every registration/login request.
+
+    This guard runs before the route handler, so the policy is enforced even if
+    a future UI or alternate client bypasses the browser-side validation.
+    The administrator username is the only exception and is never a registerable
+    email/account. Regular users must use one of the two exact approved addresses.
+    """
+    if request.method != "POST":
+        return None
+
+    if request.path == "/auth/register":
+        data = _payload()
+        email = _field(data, "email").strip().lower()
+        if email and not is_approved_user_email(email):
+            return jsonify({
+                "success": False,
+                "error": "Registration is limited to ankitaa.patil@ritindia.edu and mahadev.dige@ritindia.edu only."
+            }), 403
+
+    elif request.path == "/auth/login":
+        data = _payload()
+        identifier = (_field(data, "email", MAX_FIELD_LENGTH + 1)
+                      or _field(data, "username", MAX_FIELD_LENGTH + 1)).strip()
+        admin_username = load_credentials()["username"]
+        if identifier and identifier != admin_username and not is_approved_user_email(identifier):
+            return jsonify({"success": False, "error": GENERIC_LOGIN_ERROR}), 401
+
+    return None
+
+
 def _csrf_guard():
+    # Apply the allowlist before CSRF handling and before any authentication
+    # endpoint can create an account, find a user or start a session.
+    policy_response = _identity_allowlist_guard()
+    if policy_response is not None:
+        return policy_response
+
     if request.method in ("GET", "HEAD", "OPTIONS") or request.endpoint is None:
         return None
     sent = request.headers.get("X-CSRF-Token", "")
@@ -804,8 +940,9 @@ def _security_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
-    if request.path.startswith("/auth/") or request.path == "/reset-password":
-        response.headers["Cache-Control"] = "no-store"
+    if request.path.startswith("/auth/") or request.path in ("/", "/reset-password"):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+        response.headers["Pragma"] = "no-cache"
     return response
 
 
@@ -825,5 +962,8 @@ def init_auth(app, instance_dir):
             removed = migrate_legacy_fields()
             if removed:
                 log.info("Removed obsolete recovery-answer data from %d record(s).", removed)
+            rejected = enforce_approved_user_allowlist()
+            if rejected:
+                log.warning("Removed %d legacy user account(s) outside the approved two-email allowlist.", rejected)
         except (AuthStoreError, OSError):
             log.exception("Could not migrate legacy authentication data")

@@ -1,3 +1,22 @@
+## Two-email access policy (strict)
+
+Regular-user registration and sign-in are enforced on the Flask server and are
+restricted to these two email addresses only (case-insensitive, with surrounding
+whitespace ignored):
+
+- `ankitaa.patil@ritindia.edu`
+- `mahadev.dige@ritindia.edu`
+
+Every other email is rejected before registration or sign-in account lookup. The
+separate administrator username/password login remains available as `admin` /
+`admin`. The HTML validation is only a convenience; the server-side guard is the
+actual security boundary. Legacy regular-user records outside the allowlist are
+removed at application startup.
+
+For local testing, extract this ZIP into a **new folder** named
+`SchedulerX_Two_Email_Only_FINAL`, open that folder in VS Code, and run
+`python app.py`. Do not launch an older extracted copy of SchedulerX.
+
 # Re-Exam Scheduler
 
 Flask app that builds a conflict-free re-exam timetable from an uploaded Excel
@@ -14,37 +33,37 @@ environment/`.env`). Change the default password after the first sign in
 (sidebar -> *Change Password*). Set `FLASK_DEBUG=1` only for local development.
 
 ## Accounts, sign in and password recovery
-Code: `auth.py` (routes under `/auth/...`), UI in `templates/index.html`. Storage is unchanged:
-JSON files in `instance/` (`admin_credentials.json`, `registered_users.json`).
 
-* **Register** – full name, email, password, confirm password. Public registration always creates a
-  normal user, never an administrator. Passwords: 8-128 chars with upper-case, lower-case and a digit,
-  enforced on the server and stored only as hashes.
-* **Sign in** – registered email or the administrator username, plus password. Sessions are also tracked
-  server-side, so logout, a password change or a password reset ends them for real.
-  Every POST needs the CSRF token (the page handles this automatically).
-* **No recovery answer** – the security question/answer was removed everywhere. Old `recovery_answer_hash`
-  values are deleted automatically at start-up (or run `python manage.py migrate`); accounts and
-  passwords are untouched.
-* **Forgot password** – the user enters their email, receives a link
-  (`/reset-password?token=...`), and sets a new password. Tokens are random, single-use, expire after
-  `RESET_TOKEN_MINUTES` (default 30), only their SHA-256 hash is stored, and a newer request replaces the
-  older token. The response is identical whether or not the address is registered. Signed-in users can also
-  use *Change Password* (asks for the current password).
-* **Rate limiting** – sign-in (per IP and per account), registration, forgot/reset endpoints. It is
-  in-process: fine for the default single-process server; use a shared limiter if you run many workers.
+Only these two RIT email addresses can create regular user accounts or sign in as regular users:
 
-### Configure password-reset email
-Email is enabled only when `SMTP_HOST`, `MAIL_FROM` and `APP_BASE_URL` are all set (copy `.env.example` to
-`.env`): `SMTP_PORT` (587), `SMTP_SECURITY` (`starttls` | `ssl` | `none`), `SMTP_USERNAME`, `SMTP_PASSWORD`,
-`APP_BASE_URL` (public address used in the link, e.g. `https://scheduler.example.edu`).
-The administrator account has no email address of its own: set `ADMIN_EMAIL` to receive its reset link.
-Without email configured the app says so honestly and sends nothing. The server operator can then create a
-one-time link instead:
-```
-python manage.py reset-link someone@example.com      # or: python manage.py reset-link admin
-```
-Behind HTTPS set `COOKIE_SECURE=1`; behind a reverse proxy set `TRUSTED_PROXY_COUNT` (number of proxies).
+- `ankitaa.patil@ritindia.edu`
+- `mahadev.dige@ritindia.edu`
+
+Each person creates their own password during registration. There is no uppercase/lowercase/number
+requirement; any non-empty password up to 128 characters is accepted. The backend saves the account
+in `instance/registered_users.json` and stores only a Werkzeug password hash. Other email addresses
+are rejected by the server for registration and regular-user sign-in. On startup, legacy user accounts outside this allowlist are removed and their sessions/reset links are revoked.
+
+The administrator sign-in remains separate: enter username `admin` and password `admin` in the Sign In
+tab (unless the administrator credentials were previously changed through the existing configuration).
+Public registration cannot create an administrator account.
+
+Code: `auth.py` (routes under `/auth/...`), UI in `templates/index.html`. Storage is in JSON files in
+`instance/` (`admin_credentials.json`, `registered_users.json`, `active_sessions.json`, and
+`password_reset_tokens.json`).
+
+- **Register** – full name, one of the two approved emails, password, and confirmation. A registered
+  email cannot be registered a second time; sign in with its saved password instead.
+- **Sign in** – either an approved registered email and its chosen password, or the separate admin
+  username/password above. Regular-user access is restricted by the backend before account lookup as well as in the form. The browser landing page is sent with no-cache headers, and the service-worker cache version is bumped so an older cached form cannot be reused.
+- **Forgot password** – when SMTP is configured, the user enters their registered email and receives a
+  single-use, time-limited reset link. New passwords follow the same no-complexity-rule policy.
+- **Local recovery without SMTP** – from the project folder, the operator can create a one-time link:
+  `python manage.py reset-link ankitaa.patil@ritindia.edu` (or the other approved registered email).
+  The command prints the link in the terminal. Configure `SMTP_HOST`, `MAIL_FROM`, `APP_BASE_URL`, and
+  the optional SMTP credentials in `.env` for email delivery.
+- **Change password** – signed-in users can choose any non-empty password up to 128 characters.
+  Passwords are always stored as hashes.
 
 ## Student Capacity-Based Scheduling (new)
 On the generator form, below *Morning/Afternoon Papers Per Day*, set:
@@ -76,6 +95,7 @@ Details
 python -m unittest discover -s tests -v
 ```
 `tests/test_auth.py` covers registration, sign in, logout, CSRF, forgot/reset password and rate limits.
+`tests/test_production_email_allowlist.py` verifies that only the two approved addresses can register/sign in and that admin/admin remains available.
 
 
 ## Supported input formats
@@ -95,3 +115,7 @@ For scanned PDFs and PNG/JPEG OCR, install the **Tesseract OCR application** on 
 The administrator can choose **Draft Time Table** or **Final Time Table** in the generator dashboard. The selected title is saved with the generated schedule and is applied to both PDF and Word exports. Older schedules default to Draft. Non-administrator accounts cannot publish a timetable as Final.
 # SchedulerX
 Re-Exam Timetable generator
+
+## Important when replacing an older copy
+
+Stop any running SchedulerX server with `Ctrl+C`. Extract this ZIP into a new folder, open the inner `SchedulerX-main` folder in VS Code, and run `python app.py` from that folder. Do not start an older extracted copy. If testing a hosted Render deployment, deploy this updated source to Render as well; changing a local ZIP does not update an already deployed website.

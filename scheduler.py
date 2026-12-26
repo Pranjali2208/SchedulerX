@@ -1385,7 +1385,9 @@ def generate_schedule(
 
     afternoon_student_capacity=None,
 
-    report=None
+    report=None,
+
+    end_subject_codes=None
 
 ):
 
@@ -1490,6 +1492,15 @@ def generate_schedule(
         ]
     )
     special_subjects = set(special_graphics + special_aptitude)
+
+    # Administrator-selected subjects are also held back and appended
+    # after all regular and built-in special examination days.
+    requested_end_codes = set(end_subject_codes or [])
+    custom_end_codes = sorted(
+        code for code in requested_end_codes
+        if code in subject_students and code not in special_subjects
+    )
+    special_subjects.update(custom_end_codes)
 
     regular_subject_students = {
         code: students
@@ -1644,6 +1655,47 @@ def generate_schedule(
             "morning": chunk,
             "afternoon": []
         })
+
+    # Administrator-selected course codes are scheduled last. Build a
+    # separate conflict graph so two selected subjects sharing students
+    # are placed on different final days, not in the same examination day.
+    if custom_end_codes:
+        end_graph = build_conflict_graph({
+            code: subject_students[code] for code in custom_end_codes
+        })
+        end_colors = color_conflict_graph(end_graph)
+        end_groups = defaultdict(list)
+        for code, color in end_colors.items():
+            end_groups[color].append(code)
+
+        for color in sorted(end_groups):
+            codes = sorted(end_groups[color])
+            morning_codes = [
+                code for code in codes
+                if subject_slots.get(code, "morning") != "afternoon"
+            ]
+            afternoon_codes = [
+                code for code in codes
+                if subject_slots.get(code, "morning") == "afternoon"
+            ]
+            morning_days = pack_slot(
+                morning_codes, "morning", morning_capacity
+            )
+            afternoon_days = pack_slot(
+                afternoon_codes, "afternoon", afternoon_capacity
+            )
+            required_days = max(len(morning_days), len(afternoon_days))
+            for day_index in range(required_days):
+                days.append({
+                    "morning": (
+                        morning_days[day_index]
+                        if day_index < len(morning_days) else []
+                    ),
+                    "afternoon": (
+                        afternoon_days[day_index]
+                        if day_index < len(afternoon_days) else []
+                    )
+                })
 
     # -----------------------------------------------------
     # CREATE FINAL SCHEDULE
@@ -2797,7 +2849,9 @@ def create_schedule(
 
     morning_student_capacity=None,
 
-    afternoon_student_capacity=None
+    afternoon_student_capacity=None,
+
+    end_subject_codes=None
 
 ):
 
@@ -2952,6 +3006,26 @@ def create_schedule(
 
     )
 
+    # Match administrator-entered codes case-insensitively against the
+    # actual subject codes loaded from the uploaded Excel database.
+    code_lookup = {str(code).strip().upper(): code for code in subject_students}
+    normalized_end_codes = []
+    missing_end_codes = []
+    for entered_code in (end_subject_codes or []):
+        normalized = str(entered_code).strip().upper()
+        if not normalized:
+            continue
+        matched_code = code_lookup.get(normalized)
+        if matched_code is None:
+            missing_end_codes.append(normalized)
+        elif matched_code not in normalized_end_codes:
+            normalized_end_codes.append(matched_code)
+    if missing_end_codes:
+        raise ValueError(
+            "Course code(s) not found in the uploaded database: "
+            + ", ".join(missing_end_codes)
+        )
+
 
     # -----------------------------------------------------
     # EXPORT CLEANED EXCEL
@@ -2996,7 +3070,9 @@ def create_schedule(
 
         afternoon_student_capacity=afternoon_student_capacity,
 
-        report=capacity_report
+        report=capacity_report,
+
+        end_subject_codes=normalized_end_codes
 
     )
 
@@ -3131,7 +3207,9 @@ def create_schedule(
 
         "afternoon_student_capacity":
 
-        afternoon_student_capacity
+        afternoon_student_capacity,
+
+        "end_scheduled_codes": normalized_end_codes
 
     }
 

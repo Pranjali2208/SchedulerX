@@ -1,4 +1,4 @@
-const CACHE_NAME = "rit-reexam-pwa-v5";
+const CACHE_NAME = "rit-reexam-pwa-v8-admin-login-throttle-fix";
 const APP_SHELL = [
   "/",
   "/static/manifest.webmanifest",

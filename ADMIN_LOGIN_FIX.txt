@@ -1,0 +1,18 @@
+ADMIN LOGIN RATE-LIMIT FIX
+
+The documented administrator login name `admin` is now recognized
+case-insensitively, even when an older local admin_credentials.json file
+contains a different capitalization. The admin identity bypasses regular-user
+sign-in rate limits and continues to authenticate against the existing stored
+administrator password hash. No registered-user password or timetable logic
+is changed.
+
+IMPORTANT FOR LOCALHOST
+
+Stop the old Flask server with Ctrl+C before running this updated project.
+Open this extracted project folder itself in VS Code and start it with:
+
+    python app.py
+
+Then refresh http://127.0.0.1:5000 (Ctrl+F5). An already-running old Python
+process continues serving its old source until it is stopped and restarted.

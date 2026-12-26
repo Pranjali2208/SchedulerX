@@ -24,6 +24,18 @@ class AuthTestBase(unittest.TestCase):
     def setUp(self):
         auth.limiter.reset()
         self.app = flask_app.app
+        # Existing generic auth tests use synthetic example.com users. Keep
+        # their fixtures usable while dedicated tests exercise the strict
+        # production allowlist below.
+        strict_email_check = auth.is_approved_user_email
+        self.strict_email_check = strict_email_check
+        allow_test_emails = mock.patch.object(
+            auth, "is_approved_user_email",
+            lambda email: strict_email_check(email) or
+            (isinstance(email, str) and email.strip().lower().endswith("@example.com")),
+        )
+        allow_test_emails.start()
+        self.addCleanup(allow_test_emails.stop)
         self.sent = []  # (recipient, link) captured instead of using SMTP
         patcher = mock.patch.object(auth, "_send_reset_email_async",
                                     lambda to, link, minutes: self.sent.append((to, link)))
@@ -110,13 +122,33 @@ class RegistrationTests(AuthTestBase):
         for bad in ("plainaddress", "a@b", "@example.com", "a b@example.com", "x" * 250 + "@example.com"):
             self.assertEqual(self.register(c, bad).status_code, 400, bad)
 
-    def test_password_rules_and_mismatch(self):
+    def test_passwords_have_no_complexity_rules_and_mismatch_is_rejected(self):
         c = self.new_client()
-        for bad in ("short1A", "alllowercase1", "ALLUPPERCASE1", "NoDigitsHere", "A1a" + "x" * 200):
-            self.assertEqual(self.register(c, "pw@example.com", bad).status_code, 400, bad)
-        r = self.register(c, "pw@example.com", GOOD, confirm=GOOD + "x")
+        for index, password in enumerate(("x", "123", "alllowercase", "ALLUPPERCASE", "!@#$%")):
+            r = self.register(c, f"pw{index}@example.com", password)
+            self.assertEqual(r.status_code, 201, (password, r.get_json()))
+        too_long = "x" * 129
+        self.assertEqual(self.register(c, "pw-long@example.com", too_long).status_code, 400)
+        r = self.register(c, "pw-mismatch@example.com", GOOD, confirm=GOOD + "x")
         self.assertEqual(r.status_code, 400)
         self.assertIn("do not match", r.get_json()["error"])
+
+    def test_only_two_rit_emails_are_allowed_in_production(self):
+        c = self.new_client()
+        # A legacy non-approved account may exist in storage, but must no longer
+        # be able to sign in after the production allowlist is enforced.
+        self.assertEqual(self.register(c, "legacy@example.com", "old").status_code, 201)
+        with mock.patch.object(auth, "is_approved_user_email", self.strict_email_check):
+            first = "ankitaa.patil@ritindia.edu"
+            second = "mahadev.dige@ritindia.edu"
+            self.assertEqual(self.register(c, first, "123").status_code, 201)
+            self.assertEqual(self.register(c, second, "!@#").status_code, 201)
+            self.assertEqual(self.login(c, first, "123").status_code, 200)
+            self.assertEqual(self.login(c, second, "!@#").status_code, 200)
+            self.assertEqual(self.register(c, "someone.else@example.com", "123").status_code, 403)
+            self.assertEqual(self.login(c, "someone.else@example.com", "123").status_code, 401)
+            self.assertEqual(self.login(c, "legacy@example.com", "old").status_code, 401)
+            self.assertEqual(self.login(c, TEST_ADMIN_USER, TEST_ADMIN_PASSWORD).status_code, 200)
 
     def test_duplicate_rejected_case_insensitive(self):
         c = self.new_client()
@@ -233,6 +265,28 @@ class SignInTests(AuthTestBase):
         self.assertEqual(r.status_code, 429)
         self.assertIn("Retry-After", r.headers)
 
+    def test_admin_login_is_not_rate_limited_for_repeated_use(self):
+        c = self.new_client()
+        for attempt in range(40):
+            r = self.login(c, TEST_ADMIN_USER, TEST_ADMIN_PASSWORD)
+            self.assertEqual(r.status_code, 200, f"administrator login attempt {attempt + 1} was blocked")
+            self.assertEqual(r.get_json()["role"], "administrator")
+
+    def test_admin_alias_is_case_insensitive_and_not_rate_limited(self):
+        # Simulate an older local instance whose persisted admin username had
+        # different capitalization. Typing the documented "admin" alias must
+        # still bypass the regular-user login throttles.
+        creds = auth.load_credentials()
+        original_username = creds["username"]
+        creds["username"] = "Admin"
+        auth.save_credentials(creds)
+        self.addCleanup(lambda: auth.save_credentials({**auth.load_credentials(), "username": original_username}))
+        c = self.new_client()
+        for attempt in range(40):
+            r = self.login(c, "admin", TEST_ADMIN_PASSWORD)
+            self.assertEqual(r.status_code, 200, f"admin alias attempt {attempt + 1} was blocked: {r.get_json()}")
+            self.assertEqual(r.get_json()["role"], "administrator")
+
     def test_session_cookie_flags(self):
         c = self.new_client()
         r = self.login(c, TEST_ADMIN_USER, TEST_ADMIN_PASSWORD)
@@ -298,27 +352,27 @@ class ForgotPasswordTests(AuthTestBase):
         self.assertEqual(page.headers["Referrer-Policy"], "no-referrer")
         self.assertEqual(self.post(c, "/auth/reset-password/check", {"token": token}).status_code, 200)
 
-        # mismatch and weak password do not consume the token
+        # A mismatch or an overlong password does not consume the token.
         r = self.post(c, "/auth/reset-password", {"token": token, "new_password": NEW, "confirm_password": NEW + "x"})
         self.assertEqual(r.status_code, 400)
-        r = self.post(c, "/auth/reset-password", {"token": token, "new_password": "weak", "confirm_password": "weak"})
+        r = self.post(c, "/auth/reset-password", {"token": token, "new_password": "x" * 129, "confirm_password": "x" * 129})
         self.assertEqual(r.status_code, 400)
 
-        r = self.post(c, "/auth/reset-password", {"token": token, "new_password": NEW, "confirm_password": NEW})
+        r = self.post(c, "/auth/reset-password", {"token": token, "new_password": "x", "confirm_password": "x"})
         self.assertEqual(r.status_code, 200, r.get_json())
         # new password works, old does not
-        self.assertEqual(self.login(c, "flow@example.com", NEW).status_code, 200)
+        self.assertEqual(self.login(c, "flow@example.com", "x").status_code, 200)
         self.post(c, "/auth/logout")
         self.assertEqual(self.login(c, "flow@example.com", GOOD).status_code, 401)
         # hashed with the same mechanism as sign in
         user = [u for u in self.users() if u["email"] == "flow@example.com"][0]
-        self.assertNotEqual(user["password_hash"], NEW)
-        self.assertNotIn(NEW, open(self.app.config["REGISTERED_USERS_FILE"], encoding="utf-8").read())
+        self.assertNotEqual(user["password_hash"], "x")
+        self.assertNotIn('"x"', open(self.app.config["REGISTERED_USERS_FILE"], encoding="utf-8").read())
         # single use
         r = self.post(c, "/auth/reset-password", {"token": token, "new_password": "Another1Pass", "confirm_password": "Another1Pass"})
         self.assertEqual(r.status_code, 400)
         self.assertEqual(self.post(c, "/auth/reset-password/check", {"token": token}).status_code, 400)
-        self.assertEqual(self.login(c, "flow@example.com", NEW).status_code, 200)
+        self.assertEqual(self.login(c, "flow@example.com", "x").status_code, 200)
 
     def test_invalid_forged_and_empty_tokens(self):
         c = self.new_client()
